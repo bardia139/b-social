@@ -121,7 +121,7 @@ export default function HomePage() {
                       <button aria-label="بیشتر" className="mr-auto text-slate-500 hover:text-white"><MoreHorizontal size={19}/></button>
                     </div>
                     <p className="mt-3 whitespace-pre-wrap text-[13px] leading-8 text-slate-200 sm:text-sm">{post.text}</p>
-                    {post.tag && <span className="mt-3 inline-flex rounded-full border border-violet-300/15 bg-violet-300/[0.07] px-3 py-1 text-[10px] text-violet-200}>#{post.tag}</span>}
+                    {post.tag && <span className="mt-3 inline-flex rounded-full border border-violet-300/15 bg-violet-300/[0.07] px-3 py-1 text-[10px] text-violet-200">#{post.tag}</span>}
                     <div className="mt-4 flex max-w-sm items-center justify-between border-t border-white/[0.06] pt-3">
                       <button className="flex items-center gap-2 text-xs text-slate-500 transition hover:text-cyan-300"><MessageCircle size={16}/>{post.replies}</button>
                       <button className="flex items-center gap-2 text-xs text-slate-500 transition hover:text-emerald-300"><Repeat2 size={16}/>{post.reposts}</button>
