@@ -167,8 +167,11 @@ export default function HomePage() {
 
   async function signOut() {
     if (!supabase) return;
-    await supabase.auth.signOut();
-    setMessage("از حساب خارج شدی.");
+    const { data: { user: current } } = await supabase.auth.getUser();
+    const id = localStorage.getItem("b-device-id");
+    if (current && id) await supabase.from("active_devices").delete().eq("user_id", current.id).eq("device_id", id);
+    await supabase.auth.signOut({ scope: "local" });
+    setMessage("از این دستگاه خارج شدی.");
   }
 
   const filteredPosts = useMemo(() => {
