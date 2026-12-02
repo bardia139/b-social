@@ -1,0 +1,4 @@
+"use client";
+import AppFrame from "@/app/components/AppFrame";
+import {Bell,Radio} from "lucide-react";
+export default function NotificationsPage(){return <AppFrame title="اعلان‌ها"><div className="green-panel grid min-h-[360px] place-items-center text-center"><div><div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-300"><Bell size={27}/></div><h2 className="mt-5 text-lg font-black">فعلاً سکوتِ سبز</h2><p className="mx-auto mt-2 max-w-sm text-xs leading-7 text-slate-500">وقتی کسی به پستت واکنش نشون بده یا دنبالت کنه، اعلان‌ها اینجا جمع می‌شن. زیرساخت اعلان‌ها هنوز در حال ساخته.</p><div className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-2 text-[10px] text-emerald-300"><Radio size={13}/> بخش اعلان‌ها آماده تکمیل است</div></div></div></AppFrame>}
