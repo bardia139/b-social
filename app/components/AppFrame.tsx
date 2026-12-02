@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Home, Compass, Bell, Bookmark, UserRound, MessageCircle, Settings, LogOut } from "lucide-react";
+function deviceId(){let id=localStorage.getItem("b-device-id");if(!id){id=crypto.randomUUID();localStorage.setItem("b-device-id",id);}return id;}
+function deviceLabel(){const ua=navigator.userAgent;return /Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iPhone / iPad":/Windows/i.test(ua)?"Windows":/Mac/i.test(ua)?"Mac":"مرورگر وب";}
 
 const items = [
   { href:"/", label:"خانه", icon:Home },
@@ -17,8 +19,8 @@ const items = [
 export default function AppFrame({children,title}:{children:ReactNode;title:string}) {
   const path=usePathname();
   const [email,setEmail]=useState<string|null>(null);
-  useEffect(()=>{ if(!supabase)return; let alive=true; supabase.auth.getUser().then(async({data})=>{ if(!alive)return; if(!data.user){window.location.replace("/");return;} const {data:profile}=await supabase.from("profiles").select("profile_completed").eq("id",data.user.id).maybeSingle(); if(!profile?.profile_completed){window.location.replace("/complete-profile");return;} setEmail(data.user.email??null); }); const {data:sub}=supabase.auth.onAuthStateChange((_e,s)=>{if(!s?.user)window.location.replace("/");else setEmail(s.user.email??null);}); return ()=>{alive=false;sub.subscription.unsubscribe();}; },[]);
-  async function logout(){ if(supabase){await supabase.auth.signOut();setEmail(null);} }
+  useEffect(()=>{ if(!supabase)return; let alive=true; let timer:ReturnType<typeof setInterval>|undefined; let activeUser=""; let activeDevice=""; const register=async(uid:string)=>{activeUser=uid;activeDevice=deviceId();await supabase.from("active_devices").upsert({user_id:uid,device_id:activeDevice,device_label:deviceLabel(),last_seen:new Date().toISOString(),revoked_at:null},{onConflict:"user_id,device_id"});timer=setInterval(async()=>{const {data}=await supabase.from("active_devices").select("revoked_at").eq("user_id",activeUser).eq("device_id",activeDevice).maybeSingle();if(data?.revoked_at){await supabase.auth.signOut({scope:"local"});window.location.replace("/");return;}await supabase.from("active_devices").update({last_seen:new Date().toISOString()}).eq("user_id",activeUser).eq("device_id",activeDevice);},45000);};supabase.auth.getUser().then(async({data})=>{if(!alive)return;if(!data.user){window.location.replace("/");return;}const {data:profile}=await supabase.from("profiles").select("profile_completed").eq("id",data.user.id).maybeSingle();if(!profile?.profile_completed){window.location.replace("/complete-profile");return;}setEmail(data.user.email??null);await register(data.user.id);});const {data:sub}=supabase.auth.onAuthStateChange((_e,s)=>{if(!s?.user)window.location.replace("/");else{setEmail(s.user.email??null);if(!activeUser)void register(s.user.id);}});return()=>{alive=false;if(timer)clearInterval(timer);sub.subscription.unsubscribe();}; },[]);
+  async function logout(){ if(supabase){const {data:{user}}=await supabase.auth.getUser();const id=localStorage.getItem("b-device-id");if(user&&id)await supabase.from("active_devices").delete().eq("user_id",user.id).eq("device_id",id);await supabase.auth.signOut({scope:"local"});setEmail(null);} }
   return <main className="b-shell min-h-screen px-3 py-4 sm:px-5 lg:px-7">
     <div className="mx-auto grid max-w-[1320px] gap-5 lg:grid-cols-[230px_minmax(0,850px)] xl:gap-8">
       <aside className="hidden lg:block"><div className="sticky top-6">
