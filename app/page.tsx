@@ -28,11 +28,11 @@ const navItems = [
 ];
 
 const colorSets = [
-  "from-fuchsia-500 via-violet-500 to-indigo-500",
-  "from-cyan-400 via-blue-500 to-violet-600",
-  "from-orange-400 via-rose-500 to-fuchsia-600",
-  "from-emerald-400 via-teal-500 to-cyan-600",
-  "from-amber-300 via-orange-500 to-pink-600",
+  "from-zinc-300 via-zinc-500 to-zinc-800",
+  "from-neutral-200 via-neutral-500 to-neutral-800",
+  "from-stone-300 via-stone-500 to-stone-900",
+  "from-gray-300 via-gray-600 to-gray-900",
+  "from-slate-300 via-slate-600 to-slate-900",
 ];
 
 function Avatar({ name, size = "md", index = 0 }: { name: string; size?: "sm" | "md" | "lg"; index?: number }) {
