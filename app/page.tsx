@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { motion } from "framer-motion";
 import {
-  Bell, Bookmark, Check, ChevronDown, Compass, Feather, Flame, Hash,
+  Bell, Bookmark, Check, ChevronDown, Compass, Feather, Flame, Hash, MessageCircle,
   Heart, Home, LogOut, MessageCircle, MoreHorizontal, PenLine, Repeat2,
   Search, Send, Settings2, Share2, Sparkles, UserRound, X
 } from "lucide-react";
@@ -21,6 +21,7 @@ type Post = {
 const navItems = [
   { label: "خانه", icon: Home, id: "home" },
   { label: "کاوش", icon: Compass, id: "explore" },
+  { label: "دایرکت", icon: MessageCircle, id: "messages" },
   { label: "اعلان‌ها", icon: Bell, id: "notifications" },
   { label: "نشان‌شده‌ها", icon: Bookmark, id: "saved" },
   { label: "پروفایل", icon: UserRound, id: "profile" },
@@ -192,10 +193,10 @@ export default function HomePage() {
             </a>
             <nav className="space-y-1">
               {navItems.map(({ label, icon: Icon, id }) => (
-                <button key={id} onClick={() => navAction(id)} className={`nav-link ${activeNav === id ? "nav-link-active" : ""}`}>
+                <a key={id} href={id === "home" ? "/" : "/" + id} className={"nav-link " + (activeNav === id ? "nav-link-active" : "")}>
                   <Icon size={20} strokeWidth={activeNav === id ? 2.4 : 1.8}/><span>{label}</span>
-                  {id === "notifications" && <span className="mr-auto h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_12px_#e879f9]"/>}
-                </button>
+                  {id === "notifications" && <span className="mr-auto h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_#10b981]"/>}
+                </a>
               ))}
             </nav>
             <button onClick={() => { document.getElementById("composer")?.focus(); setComposerFocused(true); }} className="compose-cta w-full"><PenLine size={17}/> حرف تازه</button>
@@ -278,6 +279,7 @@ export default function HomePage() {
                       <button onClick={() => setMessage("پاسخ‌دادن به پست‌ها به‌زودی فعال می‌شه.")} className="action-reply"><MessageCircle size={16}/><span>گفتگو</span></button>
                       <button onClick={() => setMessage("بازنشر به‌زودی به B اضافه می‌شه.")} className="action-repost"><Repeat2 size={16}/><span>بازنشر</span></button>
                       <button onClick={() => toggleLike(post)} className={liked ? "action-liked" : "action-like"}><Heart size={16} fill={liked ? "currentColor" : "none"}/><span>{post.likes?.length ?? 0}</span></button>
+                      <button onClick={async () => { if (!supabase || !user) { setAuthOpen(true); return; } const { error } = await supabase.from("bookmarks").insert({user_id:user.id,post_id:post.id}); setMessage(error?.code === "23505" ? "این پست قبلاً ذخیره شده." : error ? error.message : "به نشان‌شده‌ها اضافه شد."); }} className="action-share" aria-label="ذخیره پست"><Bookmark size={15}/></button>
                       <button onClick={() => { void navigator.clipboard?.writeText(post.content); setMessage("متن پست کپی شد."); }} className="action-share" aria-label="کپی متن"><Share2 size={15}/></button>
                     </div>
                   </div>
