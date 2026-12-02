@@ -5,7 +5,7 @@ import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { motion } from "framer-motion";
 import {
   Bell, Bookmark, Check, ChevronDown, Compass, Feather, Flame, Hash, MessageCircle,
-  Heart, Home, LogOut, MessageCircle, MoreHorizontal, PenLine, Repeat2,
+  Heart, Home, LogOut, MoreHorizontal, PenLine, Repeat2,
   Search, Send, Settings2, Share2, Sparkles, UserRound, X
 } from "lucide-react";
 
