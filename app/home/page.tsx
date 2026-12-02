@@ -76,20 +76,38 @@ export default function HomePage() {
   useEffect(() => {
     if (!supabase) return;
     let mounted = true;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let currentUser = "";
+    let currentDevice = "";
+    const registerDevice = async (uid: string) => {
+      currentUser = uid;
+      currentDevice = localStorage.getItem("b-device-id") || crypto.randomUUID();
+      localStorage.setItem("b-device-id", currentDevice);
+      const ua = navigator.userAgent;
+      const label = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iPhone / iPad" : /Windows/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "Mac" : "مرورگر وب";
+      await supabase.from("active_devices").upsert({ user_id: uid, device_id: currentDevice, device_label: label, last_seen: new Date().toISOString(), revoked_at: null }, { onConflict: "user_id,device_id" });
+      timer = setInterval(async () => {
+        const { data } = await supabase.from("active_devices").select("revoked_at").eq("user_id", currentUser).eq("device_id", currentDevice).maybeSingle();
+        if (data?.revoked_at) { await supabase.auth.signOut({ scope: "local" }); window.location.replace("/"); return; }
+        await supabase.from("active_devices").update({ last_seen: new Date().toISOString() }).eq("user_id", currentUser).eq("device_id", currentDevice);
+      }, 45000);
+    };
     supabase.auth.getUser().then(async ({ data }) => {
       if (!mounted) return;
       if (!data.user) { window.location.replace("/"); return; }
       const { data: profile } = await supabase.from("profiles").select("profile_completed").eq("id", data.user.id).maybeSingle();
       if (!profile?.profile_completed) { window.location.replace("/complete-profile"); return; }
       setUser({ id: data.user.id, email: data.user.email });
+      await registerDevice(data.user.id);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session?.user) window.location.replace("/");
-      else setUser({ id: session.user.id, email: session.user.email });
+      else { setUser({ id: session.user.id, email: session.user.email }); if (!currentUser) void registerDevice(session.user.id); }
     });
     void loadPosts();
     return () => {
       mounted = false;
+      if (timer) clearInterval(timer);
       listener.subscription.unsubscribe();
     };
   }, [loadPosts]);
