@@ -1,0 +1,9 @@
+"use client";
+import {useEffect,useState} from "react";
+import AppFrame from "@/app/components/AppFrame";
+import {supabase} from "@/lib/supabase";
+import {Bookmark} from "lucide-react";
+export default function SavedPage(){const [posts,setPosts]=useState<any[]>([]);const [status,setStatus]=useState("");
+useEffect(()=>{(async()=>{if(!supabase)return;const {data:{user}}=await supabase.auth.getUser();if(!user){setStatus("برای دیدن نشان‌شده‌ها وارد حساب شو.");return;}const {data,error}=await supabase.from("bookmarks").select("created_at,posts(id,content,created_at,user_id,profiles(username,display_name),likes(user_id))").eq("user_id",user.id).order("created_at",{ascending:false});if(error)setStatus(error.message);setPosts((data||[]).map((x:any)=>x.posts).filter(Boolean));})();},[]);
+async function remove(id:string){if(!supabase)return;const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {error}=await supabase.from("bookmarks").delete().eq("user_id",user.id).eq("post_id",id);if(error)setStatus(error.message);else setPosts(p=>p.filter(x=>x.id!==id));}
+return <AppFrame title="نشان‌شده‌ها"><div className="green-panel"><div className="mb-4 flex items-center gap-3"><Bookmark className="text-emerald-400"/><div><h2 className="font-bold">برای بعد نگه‌داشتی</h2><p className="mt-1 text-[11px] text-slate-500">پست‌هایی که ذخیره کردی.</p></div></div>{posts.map(p=><article key={p.id} className="border-t border-white/[.06] py-4"><div className="text-[11px] text-slate-400">{p.profiles?.display_name||"کاربر B"} · @{p.profiles?.username||"user"}</div><p className="mt-2 text-sm leading-7">{p.content}</p><button onClick={()=>remove(p.id)} className="mt-3 text-[10px] text-emerald-300">حذف از نشان‌شده‌ها</button></article>)}{!posts.length&&<p className="py-8 text-center text-xs text-slate-500">{status||"هنوز پستی ذخیره نکردی."}</p>}{status&&<p className="mt-3 text-xs text-amber-300">{status}</p>}</div></AppFrame>}
