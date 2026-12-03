@@ -296,3 +296,35 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
   .mobile-more-menu a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;color:#ddd;font-size:12px}
   .mobile-more-menu a.mobile-more-active{background:rgba(255,255,255,.12);color:#fff}
 }
+
+
+/* Refined mobile overflow menu */
+@media(max-width:1023px){
+  .mobile-more-menu{
+    right:2px!important;bottom:calc(100% + 13px)!important;
+    width:min(286px,calc(100vw - 32px));min-width:0!important;
+    padding:13px!important;border:1px solid rgba(255,255,255,.18)!important;
+    border-radius:23px!important;
+    background:linear-gradient(150deg,rgba(35,35,35,.97),rgba(9,9,9,.985))!important;
+    box-shadow:0 24px 70px rgba(0,0,0,.72),inset 0 1px rgba(255,255,255,.09)!important;
+    -webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);
+    animation:more-menu-in .18s ease-out both;transform-origin:bottom right;
+  }
+  .mobile-more-heading{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 12px;color:#fff;font-size:12px;font-weight:900}
+  .mobile-more-heading small{color:#777;font-size:8px;font-weight:800;letter-spacing:.18em}
+  .mobile-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mobile-more-grid>a{
+    display:flex!important;min-height:76px;flex-direction:column!important;align-items:flex-start!important;
+    justify-content:space-between!important;gap:8px!important;padding:11px!important;
+    border:1px solid rgba(255,255,255,.085);border-radius:16px;
+    background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+    color:#e7e7e7!important;font-size:11px!important;font-weight:750;
+    transition:background .18s,border-color .18s,transform .18s;
+  }
+  .mobile-more-grid>a:active{transform:scale(.97)}
+  .mobile-more-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(255,255,255,.08);color:#fff}
+  .mobile-more-grid>a.mobile-more-active{border-color:rgba(255,255,255,.3)!important;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.07))!important;color:#fff!important}
+  .mobile-more-grid>a.mobile-more-active .mobile-more-icon{background:rgba(255,255,255,.17)}
+  .mobile-more-arrow{align-self:flex-end;color:#888;font-size:13px}
+}
+@keyframes more-menu-in{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
