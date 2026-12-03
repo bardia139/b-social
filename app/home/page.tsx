@@ -25,6 +25,7 @@ const navItems = [
   { label: "اعلان‌ها", icon: Bell, id: "notifications" },
   { label: "نشان‌شده‌ها", icon: Bookmark, id: "saved" },
   { label: "پروفایل", icon: UserRound, id: "profile" },
+  { label: "تنظیمات", icon: Settings2, id: "settings" },
 ];
 
 const colorSets = [
@@ -350,9 +351,9 @@ export default function HomePage() {
         </motion.div>
       </div>}
 
-      <nav className="mobile-nav lg:hidden">
-        {navItems.slice(0,4).map(({label,icon:Icon,id})=><button key={id} onClick={() => navAction(id)} className={activeNav === id ? "mobile-nav-active" : ""} aria-label={label}><Icon size={20}/><span>{label}</span></button>)}
-        <button onClick={() => { document.getElementById("composer")?.focus(); setComposerFocused(true); }} className="mobile-create" aria-label="پست جدید"><PenLine size={19}/></button>
+      <nav aria-label="ناوبری اصلی موبایل" className="mobile-nav lg:hidden">
+        {navItems.map(({label,icon:Icon,id})=><a key={id} href={id==="home"?"/home":id==="explore"?"/search":"/"+id} className={activeNav===id?"mobile-nav-active":""} aria-label={label} title={label}><Icon size={18}/><span>{label}</span></a>)}
+        <button onClick={() => { document.getElementById("composer")?.focus(); setComposerFocused(true); }} className="mobile-create" aria-label="پست جدید" title="پست جدید"><PenLine size={18}/></button>
       </nav>
     </main>
   );
