@@ -93,13 +93,16 @@ export default function HomePage() {
         await client.from("active_devices").update({ last_seen: new Date().toISOString() }).eq("user_id", currentUser).eq("device_id", currentDevice);
       }, 45000);
     };
-    client.auth.getUser().then(async ({ data }) => {
+    client.auth.getSession().then(async ({ data, error }) => {
       if (!mounted) return;
-      if (!data.user) { window.location.replace("/"); return; }
-      const { data: profile } = await client.from("profiles").select("profile_completed").eq("id", data.user.id).maybeSingle();
+      if (error || !data.session?.user) { window.location.replace("/"); return; }
+      const sessionUser = data.session.user;
+      const { data: profile, error: profileError } = await client.from("profiles").select("profile_completed").eq("id", sessionUser.id).maybeSingle();
+      if (!mounted) return;
+      if (profileError) { setMessage("بررسی پروفایل ناموفق بود؛ صفحه را تازه‌سازی کن."); return; }
       if (!profile?.profile_completed) { window.location.replace("/complete-profile"); return; }
-      setUser({ id: data.user.id, email: data.user.email });
-      await registerDevice(data.user.id);
+      setUser({ id: sessionUser.id, email: sessionUser.email });
+      await registerDevice(sessionUser.id);
     });
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       if (!session?.user) window.location.replace("/");
