@@ -57,6 +57,7 @@ export default function HomePage() {
   const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
   const [activeNav, setActiveNav] = useState("home");
+  const [mobileMore, setMobileMore] = useState(false);
   const [feedMode, setFeedMode] = useState<"latest" | "popular">("latest");
   const [composerFocused, setComposerFocused] = useState(false);
 
@@ -352,8 +353,10 @@ export default function HomePage() {
       </div>}
 
       <nav aria-label="ناوبری اصلی موبایل" className="mobile-nav lg:hidden">
-        {navItems.map(({label,icon:Icon,id})=><a key={id} href={id==="home"?"/home":id==="explore"?"/search":"/"+id} className={activeNav===id?"mobile-nav-active":""} aria-label={label} title={label}><Icon size={18}/><span>{label}</span></a>)}
-        <button onClick={() => { document.getElementById("composer")?.focus(); setComposerFocused(true); }} className="mobile-create" aria-label="پست جدید" title="پست جدید"><PenLine size={18}/></button>
+        {navItems.slice(0,4).map(({label,icon:Icon,id})=><a key={id} href={id==="home"?"/home":id==="explore"?"/search":"/"+id} className={activeNav===id?"mobile-nav-active":""} aria-label={label} title={label} onClick={()=>setMobileMore(false)}><Icon size={18}/><span>{label}</span></a>)}
+        <button type="button" onClick={()=>setMobileMore(v=>!v)} className={mobileMore||navItems.slice(4).some(item=>activeNav===item.id)?"mobile-nav-active":""} aria-label="بیشتر" aria-expanded={mobileMore}><MoreHorizontal size={19}/><span>بیشتر</span></button>
+        <button onClick={() => { document.getElementById("composer")?.focus(); setComposerFocused(true); setMobileMore(false); }} className="mobile-create" aria-label="پست جدید" title="پست جدید"><PenLine size={18}/></button>
+        {mobileMore&&<div className="mobile-more-menu">{navItems.slice(4).map(({label,icon:Icon,id})=><a key={id} href={id==="explore"?"/search":"/"+id} onClick={()=>setMobileMore(false)} className={activeNav===id?"mobile-more-active":""}><Icon size={18}/><span>{label}</span></a>)}</div>}
       </nav>
     </main>
   );
