@@ -356,7 +356,7 @@ export default function HomePage() {
         {navItems.slice(0,4).map(({label,icon:Icon,id})=><a key={id} href={id==="home"?"/home":id==="explore"?"/search":"/"+id} className={activeNav===id?"mobile-nav-active":""} aria-label={label} title={label} onClick={()=>setMobileMore(false)}><Icon size={18}/><span>{label}</span></a>)}
         <button type="button" onClick={()=>setMobileMore(v=>!v)} className={mobileMore||navItems.slice(4).some(item=>activeNav===item.id)?"mobile-nav-active":""} aria-label="بیشتر" aria-expanded={mobileMore}><MoreHorizontal size={19}/><span>بیشتر</span></button>
         <button onClick={() => { document.getElementById("composer")?.focus(); setComposerFocused(true); setMobileMore(false); }} className="mobile-create" aria-label="پست جدید" title="پست جدید"><PenLine size={18}/></button>
-        {mobileMore&&<div className="mobile-more-menu">{navItems.slice(4).map(({label,icon:Icon,id})=><a key={id} href={id==="explore"?"/search":"/"+id} onClick={()=>setMobileMore(false)} className={activeNav===id?"mobile-more-active":""}><Icon size={18}/><span>{label}</span></a>)}</div>}
+        {mobileMore&&<div className="mobile-more-menu"><div className="mobile-more-heading"><span>دسترسی سریع</span><small>B / MENU</small></div><div className="mobile-more-grid">{navItems.slice(4).map(({label,icon:Icon,id})=><a key={id} href={id==="explore"?"/search":"/"+id} onClick={()=>setMobileMore(false)} className={activeNav===id?"mobile-more-active":""}><span className="mobile-more-icon"><Icon size={19}/></span><span>{label}</span><span className="mobile-more-arrow">←</span></a>)}</div></div>}
       </nav>
     </main>
   );
