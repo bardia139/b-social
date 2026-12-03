@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { Home, Search, Bell, Bookmark, UserRound, MessageCircle, Settings, LogOut, Lock } from "lucide-react";
+import { Home, Search, Bell, Bookmark, UserRound, MessageCircle, Settings, LogOut, Lock, MoreHorizontal, X } from "lucide-react";
 const PASSCODE_KEY="b-passcode-hash";
 async function hashCode(value:string){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");}
 function deviceId(){let id=localStorage.getItem("b-device-id");if(!id){id=crypto.randomUUID();localStorage.setItem("b-device-id",id);}return id;}
@@ -23,6 +23,7 @@ export default function AppFrame({children,title}:{children:ReactNode;title:stri
   const [locked,setLocked]=useState(false);
   const [code,setCode]=useState("");
   const [lockError,setLockError]=useState("");
+  const [mobileMore,setMobileMore]=useState(false);
   useEffect(()=>{
     if(localStorage.getItem(PASSCODE_KEY))setLocked(true);
     const onVisibility=()=>{if(document.visibilityState==="hidden"&&localStorage.getItem(PASSCODE_KEY))setLocked(true);};
@@ -52,7 +53,11 @@ export default function AppFrame({children,title}:{children:ReactNode;title:stri
         {children}
       </section>
     </div>
-    <nav aria-label="ناوبری اصلی موبایل" className="mobile-nav lg:hidden">{items.map(({href,label,icon:Icon})=><Link key={href} href={href} aria-label={label} title={label} className={active(href)?"mobile-nav-active":""}><Icon size={18} strokeWidth={2}/><span>{label}</span></Link>)}</nav>
+    <nav aria-label="ناوبری اصلی موبایل" className="mobile-nav lg:hidden">
+      {items.slice(0,4).map(({href,label,icon:Icon})=><Link key={href} href={href} aria-label={label} title={label} onClick={()=>setMobileMore(false)} className={active(href)?"mobile-nav-active":""}><Icon size={19} strokeWidth={2}/><span>{label}</span></Link>)}
+      <button type="button" aria-label="بیشتر" aria-expanded={mobileMore} onClick={()=>setMobileMore(v=>!v)} className={mobileMore||items.slice(4).some(item=>active(item.href))?"mobile-nav-active":""}>{mobileMore?<X size={19}/>:<MoreHorizontal size={19}/>}<span>بیشتر</span></button>
+      {mobileMore&&<div className="mobile-more-menu">{items.slice(4).map(({href,label,icon:Icon})=><Link key={href} href={href} onClick={()=>setMobileMore(false)} className={active(href)?"mobile-more-active":""}><Icon size={18}/><span>{label}</span></Link>)}</div>}
+    </nav>
     {locked&&<div className="app-lock-backdrop" role="dialog" aria-modal="true" aria-label="قفل برنامه"><form className="app-lock-card" onSubmit={e=>{e.preventDefault();void unlock();}}><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-white/20 bg-white/10"><Lock size={24}/></div><h2 className="text-center text-xl font-black">B قفل است</h2><p className="mt-2 text-center text-xs text-neutral-400">برای ادامه، رمز برنامه را وارد کن.</p><input autoFocus className="dark-input text-center text-xl tracking-[.5em]" type="password" inputMode="numeric" pattern="[0-9]*" maxLength={8} placeholder="••••" value={code} onChange={e=>setCode(e.target.value)} /><button className="green-button mt-4 w-full" type="submit">باز کردن قفل</button>{lockError&&<p className="mt-3 text-center text-xs text-red-300">{lockError}</p>}</form></div>}
   </main>;
 }
