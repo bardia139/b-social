@@ -275,3 +275,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:rg
 .mobile-nav a.mobile-nav-active{color:#fff;background:rgba(255,255,255,.1)}
 .app-lock-backdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 .app-lock-card{width:100%;max-width:360px;border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:26px;background:linear-gradient(145deg,#202020,#090909);box-shadow:0 30px 100px rgba(0,0,0,.65)}
+
+/* Mobile bottom navigation: show every section, including Settings */
+@media (max-width:1023px){
+  .mobile-nav{display:flex!important;right:8px;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));gap:2px;padding:7px 4px;justify-content:space-between}
+  .mobile-nav a{flex:1 1 0;min-width:0;padding:8px 1px;gap:4px;font-size:clamp(7px,2.1vw,9px);white-space:nowrap;overflow:hidden}
+  .mobile-nav a svg{flex:none;width:18px;height:18px}
+  .mobile-nav a span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
+@media (min-width:1024px){.mobile-nav{display:none!important}}
