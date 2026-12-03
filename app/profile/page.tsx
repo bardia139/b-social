@@ -66,7 +66,7 @@ export default function ProfilePage(){
   setProfile(v=>({...v,avatar_url:data.publicUrl}));setStatus("تصویر پروفایل به‌روزرسانی شد.");
  }
  async function copyProfile(){
-  const url=window.location.origin+"/u/"+profile.username;
+  const url=window.location.origin+"/profile";
   try{await navigator.clipboard.writeText(url);setStatus("لینک پروفایل کپی شد.");}
   catch{setStatus(url);}
  }
@@ -104,6 +104,6 @@ export default function ProfilePage(){
    {loading?<div className="space-y-3">{[1,2,3].map(n=><div key={n} className="h-16 animate-pulse rounded-xl bg-white/[.04]"/>)}</div>:posts.length?posts.map(p=><article key={p.id} className="border-t border-white/[.08] py-4"><p className="whitespace-pre-wrap break-words text-sm leading-7 text-neutral-200">{p.content}</p><div className="mt-2 text-[10px] text-neutral-500">{new Date(p.created_at).toLocaleDateString("fa-IR")}</div></article>):<div className="py-8 text-center text-xs text-neutral-500">هنوز پستی منتشر نکردی.</div>}
    {stats.posts>posts.length&&<p className="mt-2 text-center text-[10px] text-neutral-500">۲۰ پست اخیر نمایش داده می‌شود.</p>}
   </section>
-  <div className="grid grid-cols-2 gap-3"><Link href="/settings" className="green-panel flex items-center justify-center gap-2 py-4 text-xs font-bold"><Settings2 size={16}/> امنیت و تنظیمات</Link><button onClick={()=>void copyProfile()} className="green-panel flex items-center justify-center gap-2 py-4 text-xs font-bold"><ExternalLink size={16}/> اشتراک لینک پروفایل</button></div>
+  <div className="grid grid-cols-2 gap-3"><Link href="/settings" className="green-panel flex items-center justify-center gap-2 py-4 text-xs font-bold"><Settings2 size={16}/> امنیت و تنظیمات</Link><button onClick={()=>void copyProfile()} className="green-panel flex items-center justify-center gap-2 py-4 text-xs font-bold"><ExternalLink size={16}/> کپی لینک صفحه</button></div>
  </div></AppFrame>;
 }
